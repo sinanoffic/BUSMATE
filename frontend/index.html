@@ -1,0 +1,906 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BUSMATE — Smart Bus Stop Reminder</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'success': '#15803D',
+        'on-success': '#FFFFFF',
+        'success-container': '#DCFCE7',
+        'on-success-container': '#14532D',
+        'warning': '#B45309',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FEF3C7',
+        'on-warning-container': '#78350F',
+        'light-primary': '#0037B0',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#DBEAFE',
+        'light-on-primary-container': '#1E3A8A',
+        'light-secondary': '#4D5B94',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E2E8F0',
+        'light-on-secondary-container': '#1E293B',
+        'light-tertiary': '#7F2500',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#FFEDD5',
+        'light-on-tertiary-container': '#7C2D12',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FEE2E2',
+        'light-on-error-container': '#7F1D1D',
+        'light-background': '#F8FAFC',
+        'light-on-background': '#131B2E',
+        'light-surface': '#F8FAFC',
+        'light-surface-dim': '#E2E8F0',
+        'light-surface-bright': '#FFFFFF',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#F1F5F9',
+        'light-surface-container': '#E2E8F0',
+        'light-surface-container-high': '#CBD5E1',
+        'light-surface-container-highest': '#94A3B8',
+        'light-on-surface': '#131B2E',
+        'light-surface-variant': '#E2E8F0',
+        'light-on-surface-variant': '#475569',
+        'light-outline': '#64748B',
+        'light-outline-variant': '#E2E8F0',
+        'light-inverse-surface': '#131B2E',
+        'light-inverse-on-surface': '#F8FAFC',
+        'light-inverse-primary': '#93C5FD',
+        'light-shadow': '#0F172A',
+        'light-scrim': '#0F172A',
+        'dark-primary': '#93C5FD',
+        'dark-on-primary': '#002682',
+        'dark-primary-container': '#1D4ED8',
+        'dark-on-primary-container': '#DBEAFE',
+        'dark-secondary': '#94A3B8',
+        'dark-on-secondary': '#0F172A',
+        'dark-secondary-container': '#1E293B',
+        'dark-on-secondary-container': '#E2E8F0',
+        'dark-tertiary': '#FDBA74',
+        'dark-on-tertiary': '#431407',
+        'dark-tertiary-container': '#9A3412',
+        'dark-on-tertiary-container': '#FFEDD5',
+        'dark-error': '#FCA5A5',
+        'dark-on-error': '#7F1D1D',
+        'dark-error-container': '#991B1B',
+        'dark-on-error-container': '#FEE2E2',
+        'dark-background': '#0B1326',
+        'dark-on-background': '#E2E8F0',
+        'dark-surface': '#0B1326',
+        'dark-surface-dim': '#0B1326',
+        'dark-surface-bright': '#1E293B',
+        'dark-surface-container-lowest': '#060E20',
+        'dark-surface-container-low': '#131B2E',
+        'dark-surface-container': '#171F33',
+        'dark-surface-container-high': '#222A3D',
+        'dark-surface-container-highest': '#2D3449',
+        'dark-on-surface': '#E2E8F0',
+        'dark-surface-variant': '#334155',
+        'dark-on-surface-variant': '#CBD5E1',
+        'dark-outline': '#94A3B8',
+        'dark-outline-variant': '#334155',
+        'dark-inverse-surface': '#E2E8F0',
+        'dark-inverse-on-surface': '#131B2E',
+        'dark-inverse-primary': '#1D4ED8',
+        'dark-shadow': '#000000',
+        'dark-scrim': '#000000',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '20px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '32px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Archivo"', 'sans-serif'],
+        'headline': ['"Archivo"', 'sans-serif'],
+        'title': ['"Archivo"', 'sans-serif'],
+        'body': ['"Reddit Sans"', 'sans-serif'],
+        'label': ['"Reddit Sans"', 'sans-serif'],
+        'mono': ['"Spline Sans Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.75px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '32px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '28px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.25px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '500' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Reddit+Sans:wght@400;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Firebase Compat SDK (used only when ./firebase-config.js is configured) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+  <!-- Local Firebase config (gitignored). Missing file falls back cleanly to Demo Data. -->
+  <script src="./firebase-config.js" onerror="window.BUSMATE_FIREBASE_CONFIG = null;"></script>
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface-container-lowest text-light-on-surface font-body antialiased">
+  <div class="min-h-screen flex flex-col">
+    <!-- Minimal Header -->
+    <header class="border-b border-light-outline-variant bg-light-surface-container-lowest">
+      <div class="max-w-4xl mx-auto px-gutter-md sm:px-gutter-lg min-h-14 py-2 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5">
+          <span class="w-7 h-7 rounded bg-light-primary text-light-on-primary inline-flex items-center justify-center">
+            <i data-lucide="bus-front" class="w-4 h-4" aria-hidden="true"></i>
+          </span>
+          <span class="font-headline text-title-md text-light-on-surface tracking-tight" data-design-text-token="title-md">BUSMATE</span>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="auth-btn" type="button" hidden class="px-2.5 py-1 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-primary hover:bg-light-primary-container font-body text-label-sm transition-colors duration-state-change">Sign In</button>
+          <span id="esp32-status-pill" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-light-outline-variant bg-light-surface-container-low text-light-on-surface-variant">
+            <span id="esp32-status-dot" class="w-2 h-2 rounded-full bg-light-error" aria-hidden="true"></span>
+            <span id="esp32-status-text" class="font-body text-label-sm" data-design-text-token="label-sm">ESP32: Offline (Demo Data)</span>
+          </span>
+        </div>
+      </div>
+    </header>
+
+    <!-- Single-Page Utility Content -->
+    <main class="flex-1 max-w-4xl w-full mx-auto px-gutter-md sm:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
+      <!-- Sync / Auth Error Banner (hidden unless needed) -->
+      <div id="sync-banner" hidden role="alert" class="rounded-md bg-warning-container text-on-warning-container border border-light-outline-variant px-gutter-md py-2.5 font-body text-body-md"></div>
+
+      <!-- Next Bus Section -->
+      <section aria-label="Next upcoming bus" class="border border-light-outline-variant rounded-md p-gutter-md sm:p-gutter-lg bg-light-surface-container-lowest shadow-sm">
+        <div class="flex items-center justify-between gap-gutter-sm pb-3 border-b border-light-outline-variant">
+          <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-light-primary-container text-light-on-primary-container font-body text-label-sm uppercase tracking-wider" data-design-text-token="label-sm">NEXT BUS</span>
+          <span id="ist-time-label" class="font-mono text-mono-sm text-light-on-surface-variant tabular-nums" data-design-text-token="mono-sm">Asia/Kolkata</span>
+        </div>
+
+        <div id="next-bus-content" class="pt-gutter-md flex flex-col sm:flex-row sm:items-center sm:justify-between gap-gutter-md">
+          <div class="flex flex-col gap-0.5">
+            <span id="next-bus-name" class="font-mono text-mono-md text-light-primary" data-design-text-token="mono-md">BMTC 285</span>
+            <p id="next-bus-dest" class="font-headline text-headline-md text-light-on-surface" data-design-text-token="headline-md">Yelahanka</p>
+          </div>
+
+          <div class="grid grid-cols-2 gap-gutter-md sm:gap-gutter-lg sm:text-right">
+            <div>
+              <p class="font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Arrival Time</p>
+              <p id="next-bus-arrival" class="font-mono text-title-lg text-light-on-surface tabular-nums mt-0.5" data-design-text-token="title-lg">06:30 PM</p>
+            </div>
+            <div>
+              <p class="font-body text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Voice Announcement</p>
+              <p id="next-bus-announce" class="font-mono text-title-lg text-light-primary tabular-nums mt-0.5" data-design-text-token="title-lg">06:29 PM</p>
+            </div>
+          </div>
+        </div>
+
+        <p id="next-bus-empty" hidden class="pt-gutter-md font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">
+          No active bus reminders scheduled. Add a bus below to begin.
+        </p>
+      </section>
+
+      <!-- Bus Schedule Section -->
+      <section aria-label="Bus schedules" class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between gap-gutter-md">
+          <div>
+            <h1 class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Bus Schedules</h1>
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">Active reminders sorted by arrival time · Announces 1 min prior</p>
+          </div>
+          <button id="add-bus-btn" type="button" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" class="inline-flex items-center justify-center gap-1.5 px-gutter-md py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container hover:text-light-on-primary-container transition-colors duration-state-change shrink-0">
+            <i data-lucide="plus" class="w-4 h-4" aria-hidden="true"></i>
+            <span class="font-body text-label-lg" data-design-text-token="label-lg">Add Bus</span>
+          </button>
+        </div>
+
+        <div class="border border-light-outline-variant rounded-md overflow-hidden bg-light-surface-container-lowest shadow-sm">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead class="bg-light-surface-container-low border-b border-light-outline-variant">
+                <tr>
+                  <th scope="col" class="px-gutter-md py-2.5"><span class="font-body text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Bus / Route</span></th>
+                  <th scope="col" class="px-gutter-md py-2.5"><span class="font-body text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Destination</span></th>
+                  <th scope="col" class="px-gutter-md py-2.5"><span class="font-body text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Arrival</span></th>
+                  <th scope="col" class="px-gutter-md py-2.5"><span class="font-body text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Operating Days</span></th>
+                  <th scope="col" class="px-gutter-md py-2.5"><span class="font-body text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Status</span></th>
+                  <th scope="col" class="px-gutter-md py-2.5 text-right"><span class="font-body text-label-md text-light-on-surface-variant" data-design-text-token="label-md">Actions</span></th>
+                </tr>
+              </thead>
+              <tbody id="schedule-list-body" class="divide-y divide-light-outline-variant">
+                <!-- Populated by JS -->
+              </tbody>
+            </table>
+          </div>
+          <div id="schedule-empty" hidden class="p-gutter-lg text-center">
+            <p class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">No bus reminders saved yet. Click &#34;+ Add Bus&#34; to create one.</p>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Add / Edit Bus Modal -->
+  <dialog id="bus-modal" data-component-id="modal-standard" data-component-type="modal" data-component-variant="standard" aria-labelledby="bus-modal-title" class="w-full max-w-md rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-0 shadow-lg backdrop:bg-light-scrim/40">
+    <form id="bus-form" novalidate>
+      <header class="px-gutter-lg py-gutter-md border-b border-light-outline-variant">
+        <h2 id="bus-modal-title" class="font-headline text-title-lg text-light-on-surface" data-design-text-token="title-lg">Add Bus</h2>
+      </header>
+
+      <div class="p-gutter-lg flex flex-col gap-gutter-md">
+        <div id="bus-form-error" hidden role="alert" class="rounded bg-light-error-container text-light-on-error-container px-3 py-2 font-body text-body-md">
+          Please fill in bus route, destination, and at least one operating day.
+        </div>
+
+        <input type="hidden" id="form-schedule-id" value>
+
+        <div class="flex flex-col gap-1">
+          <label for="form-bus-name" class="font-body text-label-md text-light-on-surface" data-design-text-token="label-md">Bus Name / Route Number</label>
+          <input id="form-bus-name" type="text" required placeholder="e.g. BMTC 285" class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md px-3 py-2 focus:border-light-primary focus:ring-light-primary">
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <label for="form-destination" class="font-body text-label-md text-light-on-surface" data-design-text-token="label-md">Destination</label>
+          <input id="form-destination" type="text" required placeholder="e.g. Yelahanka" class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md px-3 py-2 focus:border-light-primary focus:ring-light-primary">
+        </div>
+
+        <div class="flex flex-col gap-1">
+          <span class="font-body text-label-md text-light-on-surface" data-design-text-token="label-md">Arrival Time (12-hour)</span>
+          <div class="grid grid-cols-3 gap-2">
+            <select id="form-hour" aria-label="Hour" class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-mono text-mono-md py-2 px-2.5 focus:border-light-primary focus:ring-light-primary">
+              <option value="01">01</option><option value="02">02</option><option value="03">03</option>
+              <option value="04">04</option><option value="05">05</option><option value="06" selected>06</option>
+              <option value="07">07</option><option value="08">08</option><option value="09">09</option>
+              <option value="10">10</option><option value="11">11</option><option value="12">12</option>
+            </select>
+            <select id="form-minute" aria-label="Minute" class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-mono text-mono-md py-2 px-2.5 focus:border-light-primary focus:ring-light-primary">
+              <!-- Populated 00-59 by JS -->
+            </select>
+            <select id="form-ampm" aria-label="AM or PM" class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-mono text-mono-md py-2 px-2.5 focus:border-light-primary focus:ring-light-primary">
+              <option value="AM">AM</option>
+              <option value="PM" selected>PM</option>
+            </select>
+          </div>
+          <p id="form-announce-preview" class="font-mono text-mono-sm text-light-primary mt-1 tabular-nums" data-design-text-token="mono-sm">Voice announcement: 06:29 PM</p>
+        </div>
+
+        <div class="flex flex-col gap-1.5">
+          <span class="font-body text-label-md text-light-on-surface" data-design-text-token="label-md">Operating Days</span>
+          <div id="form-days" class="grid grid-cols-7 gap-1">
+            <!-- Day buttons rendered by JS -->
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between pt-1">
+          <span class="font-body text-label-md text-light-on-surface" data-design-text-token="label-md">Reminder Status</span>
+          <label class="inline-flex items-center gap-2 cursor-pointer">
+            <input id="form-active" type="checkbox" checked class="rounded border-light-outline text-light-primary focus:ring-light-primary">
+            <span id="form-active-label" class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">Active</span>
+          </label>
+        </div>
+      </div>
+
+      <footer class="flex items-center justify-end gap-gutter-sm px-gutter-lg py-gutter-md bg-light-surface-container-low border-t border-light-outline-variant">
+        <button id="form-cancel-btn" type="button" data-component-id="button-secondary" data-component-type="button" data-component-variant="secondary" class="px-gutter-md py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container">
+          <span class="font-body text-label-lg" data-design-text-token="label-lg">Cancel</span>
+        </button>
+        <button type="submit" data-component-id="button-primary" data-component-type="button" data-component-variant="primary" class="px-gutter-md py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container hover:text-light-on-primary-container">
+          <span class="font-body text-label-lg" data-design-text-token="label-lg">Save</span>
+        </button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Minimal Sign-In Modal (shown only when Firebase Auth is configured & user clicks Sign In) -->
+  <dialog id="auth-modal" aria-labelledby="auth-modal-title" class="w-full max-w-sm rounded-md bg-light-surface-container-lowest border border-light-outline-variant p-0 shadow-lg backdrop:bg-light-scrim/40">
+    <form id="auth-form" novalidate>
+      <header class="px-gutter-lg py-gutter-md border-b border-light-outline-variant">
+        <h2 id="auth-modal-title" class="font-headline text-title-lg text-light-on-surface">Sign In to BUSMATE</h2>
+      </header>
+      <div class="p-gutter-lg flex flex-col gap-gutter-md">
+        <div id="auth-form-error" hidden role="alert" class="rounded bg-light-error-container text-light-on-error-container px-3 py-2 font-body text-body-md"></div>
+        <div class="flex flex-col gap-1">
+          <label for="auth-email" class="font-body text-label-md text-light-on-surface">Email</label>
+          <input id="auth-email" type="email" required autocomplete="username" class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md px-3 py-2 focus:border-light-primary focus:ring-light-primary">
+        </div>
+        <div class="flex flex-col gap-1">
+          <label for="auth-password" class="font-body text-label-md text-light-on-surface">Password</label>
+          <input id="auth-password" type="password" required autocomplete="current-password" class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md px-3 py-2 focus:border-light-primary focus:ring-light-primary">
+        </div>
+      </div>
+      <footer class="flex items-center justify-end gap-gutter-sm px-gutter-lg py-gutter-md bg-light-surface-container-low border-t border-light-outline-variant">
+        <button id="auth-cancel-btn" type="button" class="px-gutter-md py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container font-body text-label-lg">Cancel</button>
+        <button type="submit" class="px-gutter-md py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container hover:text-light-on-primary-container font-body text-label-lg">Sign In</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <script>
+    const DB_PATHS = Object.assign({
+      schedules: '/busReminder/schedules',
+      deviceStatus: '/busReminder/deviceStatus'
+    }, window.BUSMATE_DB_PATHS || {});
+
+    const DEVICE_STALE_SECONDS = 90;
+
+    function isFirebaseConfigured() {
+      const cfg = window.BUSMATE_FIREBASE_CONFIG;
+      return Boolean(
+        cfg &&
+        typeof firebase !== 'undefined' &&
+        cfg.apiKey && !String(cfg.apiKey).startsWith('YOUR_') &&
+        cfg.databaseURL && !String(cfg.databaseURL).startsWith('https://YOUR_')
+      );
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    const FirebaseScheduleService = {
+      dbPath: DB_PATHS.schedules + '/',
+      deviceStatusPath: DB_PATHS.deviceStatus,
+      storageKey: 'busmate_simple_schedules_v1',
+      mode: 'demo', // 'demo' | 'firebase'
+      db: null,
+      auth: null,
+      demoDefaults: [
+        { id: 'sch-1', busName: 'BMTC 285', destination: 'Yelahanka', arrivalTime: '18:30', operatingDays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], active: true, announcementLeadMinutes: 1 },
+        { id: 'sch-2', busName: 'BMTC 284C', destination: 'Hebbal Ring Road', arrivalTime: '18:45', operatingDays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'], active: true, announcementLeadMinutes: 1 },
+        { id: 'sch-3', busName: 'BMTC 401K', destination: 'Kengeri', arrivalTime: '19:10', operatingDays: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri'], active: true, announcementLeadMinutes: 1 },
+        { id: 'sch-4', busName: 'BMTC 298M', destination: 'Majestic', arrivalTime: '20:00', operatingDays: ['Sat', 'Sun'], active: false, announcementLeadMinutes: 1 }
+      ],
+      init(callbacks) {
+        if (!isFirebaseConfigured()) {
+          this.mode = 'demo';
+          callbacks.onSchedules(this.loadLocal());
+          callbacks.onDeviceStatus(null, 'demo');
+          return;
+        }
+
+        try {
+          if (!firebase.apps.length) {
+            firebase.initializeApp(window.BUSMATE_FIREBASE_CONFIG);
+          }
+          this.auth = firebase.auth();
+          this.db = firebase.database();
+          this.mode = 'firebase';
+
+          this.auth.onAuthStateChanged((user) => {
+            callbacks.onAuthState(user);
+            if (user) {
+              this.attachListeners(callbacks);
+            } else {
+              this.detachListeners();
+              callbacks.onDeviceStatus(null, 'auth_required');
+            }
+          });
+        } catch (err) {
+          this.mode = 'demo';
+          callbacks.onError('Firebase initialization failed: ' + (err.message || err));
+          callbacks.onSchedules(this.loadLocal());
+          callbacks.onDeviceStatus(null, 'demo');
+        }
+      },
+      attachListeners(callbacks) {
+        this.detachListeners();
+        this._schedulesRef = this.db.ref(DB_PATHS.schedules);
+        this._statusRef = this.db.ref(DB_PATHS.deviceStatus);
+
+        this._schedulesRef.on('value', (snap) => {
+          const val = snap.val();
+          const list = [];
+          if (val && typeof val === 'object') {
+            Object.entries(val).forEach(([key, item]) => {
+              if (!item || typeof item !== 'object') return;
+              list.push({
+                id: item.id || key,
+                busName: String(item.busName || ''),
+                destination: String(item.destination || ''),
+                arrivalTime: String(item.arrivalTime || '00:00'),
+                operatingDays: Array.isArray(item.operatingDays) ? item.operatingDays : [],
+                active: Boolean(item.active),
+                announcementLeadMinutes: Number(item.announcementLeadMinutes || 1)
+              });
+            });
+          }
+          callbacks.onSchedules(list);
+          callbacks.onError('');
+        }, (err) => {
+          callbacks.onError('Unable to read schedules from Firebase: ' + (err.message || err));
+        });
+
+        this._statusRef.on('value', (snap) => {
+          callbacks.onDeviceStatus(snap.val(), 'firebase');
+        }, (err) => {
+          callbacks.onError('Unable to read ESP32 status: ' + (err.message || err));
+        });
+      },
+      detachListeners() {
+        if (this._schedulesRef) { this._schedulesRef.off(); this._schedulesRef = null; }
+        if (this._statusRef) { this._statusRef.off(); this._statusRef = null; }
+      },
+      loadLocal() {
+        try {
+          const raw = localStorage.getItem(this.storageKey);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed)) return parsed;
+          }
+        } catch (e) {}
+        return this.demoDefaults.map(item => ({ ...item, operatingDays: [...item.operatingDays] }));
+      },
+      saveLocal(items) {
+        try {
+          localStorage.setItem(this.storageKey, JSON.stringify(items));
+        } catch (e) {}
+      },
+      async upsertSchedule(record) {
+        if (this.mode === 'firebase') {
+          if (!this.auth || !this.auth.currentUser) {
+            throw new Error('Please sign in to save changes to Firebase.');
+          }
+          await this.db.ref(`${DB_PATHS.schedules}/${record.id}`).set(record);
+          return;
+        }
+        const idx = schedules.findIndex(s => s.id === record.id);
+        if (idx !== -1) schedules[idx] = record;
+        else schedules.push(record);
+        this.saveLocal(schedules);
+      },
+      async deleteSchedule(id) {
+        if (this.mode === 'firebase') {
+          if (!this.auth || !this.auth.currentUser) {
+            throw new Error('Please sign in to delete schedules.');
+          }
+          await this.db.ref(`${DB_PATHS.schedules}/${id}`).remove();
+          return;
+        }
+        schedules = schedules.filter(s => s.id !== id);
+        this.saveLocal(schedules);
+      }
+    };
+
+    const ALL_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    let schedules = [];
+    let selectedDays = new Set(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']);
+    let lastDeviceStatus = null;
+    let lastDeviceStatusSource = 'demo';
+
+    function showBanner(msg) {
+      const el = document.getElementById('sync-banner');
+      if (!msg) {
+        el.setAttribute('hidden', '');
+        el.textContent = '';
+        return;
+      }
+      el.textContent = msg;
+      el.removeAttribute('hidden');
+    }
+
+    function parseEpochSeconds(val) {
+      if (typeof val === 'number' && Number.isFinite(val)) {
+        return val > 1e12 ? Math.floor(val / 1000) : Math.floor(val);
+      }
+      if (typeof val === 'string') {
+        const ms = Date.parse(val);
+        if (!Number.isNaN(ms)) return Math.floor(ms / 1000);
+      }
+      return 0;
+    }
+
+    function updateDeviceStatusBadge(status, source) {
+      lastDeviceStatus = status;
+      lastDeviceStatusSource = source;
+      const dot = document.getElementById('esp32-status-dot');
+      const text = document.getElementById('esp32-status-text');
+      const pill = document.getElementById('esp32-status-pill');
+
+      if (source === 'demo') {
+        dot.className = 'w-2 h-2 rounded-full bg-light-error';
+        text.textContent = 'ESP32: Offline (Demo Data)';
+        pill.title = 'Add frontend/firebase-config.js to connect Firebase Realtime Database.';
+        return;
+      }
+      if (source === 'auth_required') {
+        dot.className = 'w-2 h-2 rounded-full bg-warning';
+        text.textContent = 'ESP32: Sign in to sync';
+        pill.title = 'Firebase is configured. Sign in to view live schedules and ESP32 status.';
+        return;
+      }
+
+      const nowSec = Math.floor(Date.now() / 1000);
+      const lastSeenSec = status ? parseEpochSeconds(status.lastSeenEpoch || status.lastSeen) : 0;
+      const fresh = lastSeenSec > 0 && (nowSec - lastSeenSec) <= DEVICE_STALE_SECONDS;
+      const online = Boolean(status && status.deviceOnline && fresh);
+
+      if (online) {
+        dot.className = 'w-2 h-2 rounded-full bg-success';
+        text.textContent = 'ESP32: Online';
+      } else {
+        dot.className = 'w-2 h-2 rounded-full bg-light-error';
+        text.textContent = 'ESP32: Offline';
+      }
+
+      if (status) {
+        const parts = [];
+        if (status.lastSeen) parts.push(`Last seen: ${status.lastSeen}`);
+        if (status.lastScheduleSync) parts.push(`Sync: ${status.lastScheduleSync}`);
+        if (typeof status.timeSynchronized === 'boolean') parts.push(`NTP: ${status.timeSynchronized ? 'OK' : 'Pending'}`);
+        if (status.lastAnnouncement) parts.push(`Last announcement: ${status.lastAnnouncement}`);
+        if (status.lastAnnouncementStatus) parts.push(`Audio: ${status.lastAnnouncementStatus}`);
+        pill.title = parts.join(' | ');
+      } else {
+        pill.title = 'Waiting for first heartbeat from ESP32.';
+      }
+    }
+
+    function to12Hour(hhmm24) {
+      const [hStr, mStr] = hhmm24.split(':');
+      let h = parseInt(hStr, 10);
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return `${String(h).padStart(2, '0')}:${mStr} ${ampm}`;
+    }
+
+    function to24Hour(hour12, minute, ampm) {
+      let h = parseInt(hour12, 10);
+      if (ampm === 'AM' && h === 12) h = 0;
+      else if (ampm === 'PM' && h !== 12) h += 12;
+      return `${String(h).padStart(2, '0')}:${minute}`;
+    }
+
+    function from24Hour(hhmm24) {
+      const [hStr, mStr] = hhmm24.split(':');
+      let h = parseInt(hStr, 10);
+      const ampm = h >= 12 ? 'PM' : 'AM';
+      h = h % 12 || 12;
+      return { hour: String(h).padStart(2, '0'), minute: mStr, ampm };
+    }
+
+    function subtractOneMinute(hhmm24) {
+      const [h, m] = hhmm24.split(':').map(Number);
+      let total = h * 60 + m - 1;
+      if (total < 0) total += 1440;
+      return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+    }
+
+    function formatDays(days) {
+      if (!Array.isArray(days) || !days.length) return '—';
+      if (days.length === 7) return 'Daily';
+      if (days.length === 6 && !days.includes('Sun')) return 'Mon–Sat';
+      if (days.length === 5 && !days.includes('Sat') && !days.includes('Sun')) return 'Mon–Fri';
+      return days.join(', ');
+    }
+
+    function updateAnnouncementPreview() {
+      const h = document.getElementById('form-hour').value;
+      const m = document.getElementById('form-minute').value;
+      const ap = document.getElementById('form-ampm').value;
+      const t24 = to24Hour(h, m, ap);
+      document.getElementById('form-announce-preview').textContent = `Voice announcement: ${to12Hour(subtractOneMinute(t24))}`;
+    }
+
+    function renderDayPills() {
+      const container = document.getElementById('form-days');
+      container.innerHTML = ALL_DAYS.map(day => {
+        const active = selectedDays.has(day);
+        const cls = active
+          ? 'bg-light-primary text-light-on-primary border-light-primary'
+          : 'bg-light-surface-container-lowest text-light-on-surface-variant border-light-outline-variant hover:bg-light-surface-container-low';
+        return `<button type="button" data-day="${day}" aria-pressed="${active}" class="py-1.5 rounded border font-body text-label-sm transition-colors duration-state-change ${cls}">${day}</button>`;
+      }).join('');
+    }
+
+    function renderPage() {
+      const nowIST = new Date(new Date().toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
+      document.getElementById('ist-time-label').textContent = nowIST.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', hour12: true }) + ' IST';
+      const nowMins = nowIST.getHours() * 60 + nowIST.getMinutes();
+
+      const sorted = schedules.slice().sort((a, b) => {
+        if (a.active !== b.active) return a.active ? -1 : 1;
+        return a.arrivalTime.localeCompare(b.arrivalTime);
+      });
+
+      const activeSorted = sorted.filter(s => s.active);
+      const nextBus = activeSorted.find(s => {
+        const [h, m] = s.arrivalTime.split(':').map(Number);
+        return (h * 60 + m) > nowMins;
+      }) || activeSorted[0];
+
+      const nextContent = document.getElementById('next-bus-content');
+      const nextEmpty = document.getElementById('next-bus-empty');
+      if (nextBus) {
+        nextContent.removeAttribute('hidden');
+        nextEmpty.setAttribute('hidden', '');
+        document.getElementById('next-bus-name').textContent = nextBus.busName;
+        document.getElementById('next-bus-dest').textContent = nextBus.destination;
+        document.getElementById('next-bus-arrival').textContent = to12Hour(nextBus.arrivalTime);
+        document.getElementById('next-bus-announce').textContent = to12Hour(subtractOneMinute(nextBus.arrivalTime));
+      } else {
+        nextContent.setAttribute('hidden', '');
+        nextEmpty.removeAttribute('hidden');
+      }
+
+      const tbody = document.getElementById('schedule-list-body');
+      const emptyEl = document.getElementById('schedule-empty');
+      if (!sorted.length) {
+        tbody.innerHTML = '';
+        emptyEl.removeAttribute('hidden');
+        return;
+      }
+      emptyEl.setAttribute('hidden', '');
+
+      tbody.innerHTML = sorted.map(s => {
+        const arr12 = to12Hour(s.arrivalTime);
+        const ann12 = to12Hour(subtractOneMinute(s.arrivalTime));
+        const safeId = escapeHtml(s.id);
+        const statusPill = s.active
+          ? `<button type="button" data-action="toggle" data-id="${safeId}" title="Tap to deactivate" aria-label="Deactivate ${escapeHtml(s.busName)}" class="inline-flex items-center px-2.5 py-1 rounded-full bg-success-container text-on-success-container hover:opacity-85 font-body text-label-sm whitespace-nowrap transition-opacity duration-state-change" data-design-text-token="label-sm">Active</button>`
+          : `<button type="button" data-action="toggle" data-id="${safeId}" title="Tap to activate" aria-label="Activate ${escapeHtml(s.busName)}" class="inline-flex items-center px-2.5 py-1 rounded-full bg-light-surface-container text-light-on-surface-variant hover:bg-light-surface-container-high font-body text-label-sm whitespace-nowrap transition-colors duration-state-change" data-design-text-token="label-sm">Inactive</button>`;
+
+        return `
+          <tr class="hover:bg-light-surface-container-low transition-colors duration-state-change">
+            <td class="px-gutter-md py-3"><span class="font-body text-title-md text-light-on-surface" data-design-text-token="title-md">${escapeHtml(s.busName)}</span></td>
+            <td class="px-gutter-md py-3"><span class="font-body text-body-md text-light-on-surface" data-design-text-token="body-md">${escapeHtml(s.destination)}</span></td>
+            <td class="px-gutter-md py-3">
+              <div class="flex flex-col">
+                <span class="font-mono text-mono-md text-light-on-surface tabular-nums" data-design-text-token="mono-md">${arr12}</span>
+                <span class="font-mono text-mono-sm text-light-primary tabular-nums" data-design-text-token="mono-sm">Announces ${ann12}</span>
+              </div>
+            </td>
+            <td class="px-gutter-md py-3"><span class="font-body text-body-md text-light-on-surface-variant" data-design-text-token="body-md">${escapeHtml(formatDays(s.operatingDays))}</span></td>
+            <td class="px-gutter-md py-3">${statusPill}</td>
+            <td class="px-gutter-md py-3 text-right">
+              <div class="inline-flex items-center gap-2 whitespace-nowrap">
+                <button type="button" data-action="edit" data-id="${safeId}" class="px-2.5 py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface hover:bg-light-surface-container font-body text-label-sm">Edit</button>
+                <button type="button" data-action="delete" data-id="${safeId}" class="px-2.5 py-1 rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-error hover:bg-light-error-container font-body text-label-sm">Delete</button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function openBusModal(schedule = null) {
+      const modal = document.getElementById('bus-modal');
+      document.getElementById('bus-form-error').setAttribute('hidden', '');
+      if (schedule) {
+        document.getElementById('bus-modal-title').textContent = 'Edit Bus';
+        document.getElementById('form-schedule-id').value = schedule.id;
+        document.getElementById('form-bus-name').value = schedule.busName;
+        document.getElementById('form-destination').value = schedule.destination;
+        const t = from24Hour(schedule.arrivalTime);
+        document.getElementById('form-hour').value = t.hour;
+        document.getElementById('form-minute').value = t.minute;
+        document.getElementById('form-ampm').value = t.ampm;
+        document.getElementById('form-active').checked = schedule.active;
+        document.getElementById('form-active-label').textContent = schedule.active ? 'Active' : 'Inactive';
+        selectedDays = new Set(schedule.operatingDays);
+      } else {
+        document.getElementById('bus-modal-title').textContent = 'Add Bus';
+        document.getElementById('form-schedule-id').value = '';
+        document.getElementById('form-bus-name').value = '';
+        document.getElementById('form-destination').value = '';
+        document.getElementById('form-hour').value = '06';
+        document.getElementById('form-minute').value = '30';
+        document.getElementById('form-ampm').value = 'PM';
+        document.getElementById('form-active').checked = true;
+        document.getElementById('form-active-label').textContent = 'Active';
+        selectedDays = new Set(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']);
+      }
+      renderDayPills();
+      updateAnnouncementPreview();
+      modal.showModal();
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      const minSel = document.getElementById('form-minute');
+      for (let i = 0; i < 60; i++) {
+        const val = String(i).padStart(2, '0');
+        const opt = document.createElement('option');
+        opt.value = val;
+        opt.textContent = val;
+        if (val === '30') opt.selected = true;
+        minSel.appendChild(opt);
+      }
+
+      lucide.createIcons();
+
+      const authBtn = document.getElementById('auth-btn');
+      const authModal = document.getElementById('auth-modal');
+      const authErr = document.getElementById('auth-form-error');
+
+      FirebaseScheduleService.init({
+        onSchedules(items) {
+          schedules = items;
+          renderPage();
+        },
+        onDeviceStatus(status, source) {
+          updateDeviceStatusBadge(status, source);
+        },
+        onAuthState(user) {
+          if (FirebaseScheduleService.mode !== 'firebase') {
+            authBtn.setAttribute('hidden', '');
+            return;
+          }
+          authBtn.removeAttribute('hidden');
+          authBtn.textContent = user ? 'Sign Out' : 'Sign In';
+          if (user) showBanner('');
+        },
+        onError(msg) {
+          showBanner(msg);
+        }
+      });
+
+      // Refresh IST clock and ESP32 staleness every 15s
+      setInterval(() => {
+        renderPage();
+        updateDeviceStatusBadge(lastDeviceStatus, lastDeviceStatusSource);
+      }, 15000);
+
+      authBtn.addEventListener('click', async () => {
+        if (!FirebaseScheduleService.auth) return;
+        if (FirebaseScheduleService.auth.currentUser) {
+          await FirebaseScheduleService.auth.signOut();
+          schedules = [];
+          renderPage();
+        } else {
+          authErr.setAttribute('hidden', '');
+          authModal.showModal();
+        }
+      });
+
+      document.getElementById('auth-cancel-btn').addEventListener('click', () => authModal.close());
+      document.getElementById('auth-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        authErr.setAttribute('hidden', '');
+        const email = document.getElementById('auth-email').value.trim();
+        const password = document.getElementById('auth-password').value;
+        try {
+          await FirebaseScheduleService.auth.signInWithEmailAndPassword(email, password);
+          document.getElementById('auth-password').value = '';
+          authModal.close();
+        } catch (err) {
+          authErr.textContent = err.message || 'Sign-in failed.';
+          authErr.removeAttribute('hidden');
+        }
+      });
+
+      const modal = document.getElementById('bus-modal');
+      document.getElementById('add-bus-btn').addEventListener('click', () => openBusModal());
+      document.getElementById('form-cancel-btn').addEventListener('click', () => modal.close());
+
+      ['form-hour', 'form-minute', 'form-ampm'].forEach(id => {
+        document.getElementById(id).addEventListener('change', updateAnnouncementPreview);
+      });
+
+      document.getElementById('form-active').addEventListener('change', (e) => {
+        document.getElementById('form-active-label').textContent = e.target.checked ? 'Active' : 'Inactive';
+      });
+
+      document.getElementById('form-days').addEventListener('click', (e) => {
+        const btn = e.target.closest('button[data-day]');
+        if (!btn) return;
+        const day = btn.dataset.day;
+        if (selectedDays.has(day)) selectedDays.delete(day);
+        else selectedDays.add(day);
+        renderDayPills();
+      });
+
+      document.getElementById('bus-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const id = document.getElementById('form-schedule-id').value;
+        const busName = document.getElementById('form-bus-name').value.trim();
+        const destination = document.getElementById('form-destination').value.trim();
+        const arrivalTime = to24Hour(
+          document.getElementById('form-hour').value,
+          document.getElementById('form-minute').value,
+          document.getElementById('form-ampm').value
+        );
+        const active = document.getElementById('form-active').checked;
+        const errEl = document.getElementById('bus-form-error');
+
+        if (!busName || !destination || selectedDays.size === 0) {
+          errEl.textContent = 'Please fill in bus route, destination, and at least one operating day.';
+          errEl.removeAttribute('hidden');
+          return;
+        }
+
+        const operatingDays = ALL_DAYS.filter(d => selectedDays.has(d));
+        const record = {
+          id: id || ('sch-' + Date.now()),
+          busName,
+          destination,
+          arrivalTime,
+          operatingDays,
+          active,
+          announcementLeadMinutes: 1
+        };
+
+        try {
+          await FirebaseScheduleService.upsertSchedule(record);
+          if (FirebaseScheduleService.mode !== 'firebase') renderPage();
+          modal.close();
+        } catch (err) {
+          errEl.textContent = err.message || 'Failed to save schedule.';
+          errEl.removeAttribute('hidden');
+        }
+      });
+
+      document.getElementById('schedule-list-body').addEventListener('click', async (e) => {
+        const btn = e.target.closest('button[data-action]');
+        if (!btn) return;
+        const id = btn.dataset.id;
+        const action = btn.dataset.action;
+        if (action === 'edit') {
+          const item = schedules.find(s => s.id === id);
+          if (item) openBusModal(item);
+        } else if (action === 'toggle') {
+          const item = schedules.find(s => s.id === id);
+          if (!item) return;
+          const updated = { ...item, active: !item.active };
+          try {
+            await FirebaseScheduleService.upsertSchedule(updated);
+            if (FirebaseScheduleService.mode !== 'firebase') renderPage();
+          } catch (err) {
+            showBanner(err.message || 'Failed to update schedule status.');
+          }
+        } else if (action === 'delete') {
+          try {
+            await FirebaseScheduleService.deleteSchedule(id);
+            if (FirebaseScheduleService.mode !== 'firebase') renderPage();
+          } catch (err) {
+            showBanner(err.message || 'Failed to delete schedule.');
+          }
+        }
+      });
+    });
+  </script>
+
+
+</body></html>

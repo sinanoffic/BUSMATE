@@ -1,0 +1,40 @@
+# Local credentials & secrets (NEVER commit these)
+firmware/config.h
+frontend/firebase-config.js
+.env
+.env.*
+!.env.example
+!frontend/.env.example
+*service-account*.json
+*firebase-adminsdk*.json
+*.pem
+*.key
+
+# Private setup notes containing personal emails / UIDs
+FIREBASE_SETUP_TASK.md
+
+# Local design prototypes & archives
+code.html
+stitch_busmate_smart_bus_reminder.zip
+
+# Generated audio binaries & local SD backups
+# Note: The verified 86-track manifest is tracked in audio/sd_audio_manifest.csv
+# and firmware/audio_tracks.h. Keep local MP3 files and backups out of Git.
+audio/MP3/
+audio/generated/
+audio/sd_backup_*/
+audio/*.mp3
+
+# Build artifacts, dependencies & Vercel cache
+node_modules/
+frontend/dist/
+.vercel/
+firmware/build/
+*.bin
+*.elf
+*.map
+*.tmp
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

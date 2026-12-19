@@ -1,0 +1,38 @@
+{
+  "sch-1": {
+    "id": "sch-1",
+    "busName": "BMTC 285",
+    "destination": "Yelahanka",
+    "arrivalTime": "18:30",
+    "operatingDays": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat"],
+    "active": true,
+    "announcementLeadMinutes": 1
+  },
+  "sch-2": {
+    "id": "sch-2",
+    "busName": "BMTC 284C",
+    "destination": "Hebbal Ring Road",
+    "arrivalTime": "18:45",
+    "operatingDays": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+    "active": true,
+    "announcementLeadMinutes": 1
+  },
+  "sch-3": {
+    "id": "sch-3",
+    "busName": "BMTC 401K",
+    "destination": "Kengeri",
+    "arrivalTime": "19:10",
+    "operatingDays": ["Mon", "Tue", "Wed", "Thu", "Fri"],
+    "active": true,
+    "announcementLeadMinutes": 1
+  },
+  "sch-4": {
+    "id": "sch-4",
+    "busName": "BMTC 298M",
+    "destination": "Majestic",
+    "arrivalTime": "20:00",
+    "operatingDays": ["Sat", "Sun"],
+    "active": false,
+    "announcementLeadMinutes": 1
+  }
+}
