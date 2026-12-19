@@ -19,6 +19,6 @@
     }
   ],
   "rewrites": [
-    { "source": "/((?!firebase-config\\.js$).*)", "destination": "/index.html" }
+    { "source": "/((?!firebase-config\\.js$|demo\\.js$|demo\\.css$).*)", "destination": "/index.html" }
   ]
 }

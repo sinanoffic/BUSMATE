@@ -161,10 +161,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
   <!-- Local Firebase config (gitignored). Missing file falls back cleanly to Demo Data. -->
   <script src="./firebase-config.js" onerror="window.BUSMATE_FIREBASE_CONFIG = null;"></script>
+  <link rel="stylesheet" href="./demo.css">
   <style>[hidden] { display: none !important; }</style>
 </head>
 <body class="bg-light-surface-container-lowest text-light-on-surface font-body antialiased">
-  <div class="min-h-screen flex flex-col">
+  <div id="app-shell" class="min-h-screen flex flex-col">
     <!-- Minimal Header -->
     <header class="border-b border-light-outline-variant bg-light-surface-container-lowest">
       <div class="max-w-4xl mx-auto px-gutter-md sm:px-gutter-lg min-h-14 py-2 flex flex-wrap items-center justify-between gap-2">
@@ -175,7 +176,11 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
           <span class="font-headline text-title-md text-light-on-surface tracking-tight" data-design-text-token="title-md">BUSMATE</span>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="try-demo-btn" type="button" data-open-demo class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-light-primary bg-light-primary-container/60 text-light-primary hover:bg-light-primary-container font-body text-label-sm font-semibold transition-colors duration-state-change whitespace-nowrap">
+            <i data-lucide="play-circle" class="w-3.5 h-3.5" aria-hidden="true"></i>
+            <span>Try Demo</span>
+          </button>
           <button id="auth-btn" type="button" hidden class="px-2.5 py-1 rounded-full border border-light-outline-variant bg-light-surface-container-lowest text-light-primary hover:bg-light-primary-container font-body text-label-sm transition-colors duration-state-change">Sign In</button>
           <span id="esp32-status-pill" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-light-outline-variant bg-light-surface-container-low text-light-on-surface-variant">
             <span id="esp32-status-dot" class="w-2 h-2 rounded-full bg-light-error" aria-hidden="true"></span>
@@ -351,6 +356,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         <button id="auth-cancel-btn" type="button" class="px-gutter-md py-2 rounded bg-light-surface-container-lowest border border-light-outline-variant text-light-on-surface hover:bg-light-surface-container font-body text-label-lg">Cancel</button>
         <button type="submit" class="px-gutter-md py-2 rounded bg-light-primary text-light-on-primary hover:bg-light-primary-container hover:text-light-on-primary-container font-body text-label-lg">Sign In</button>
       </footer>
+      <div class="px-gutter-lg py-3 border-t border-light-outline-variant bg-light-surface-container-lowest text-center">
+        <button type="button" data-open-demo class="font-body text-label-sm text-light-primary hover:underline">No account? Try Demo Mode (no sign-in required)</button>
+      </div>
     </form>
   </dialog>
 
@@ -901,6 +909,6 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       });
     });
   </script>
-
+  <script src="./demo.js"></script>
 
 </body></html>

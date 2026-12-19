@@ -1,0 +1,229 @@
+/* BUSMATE Live Demo Mode — restrained, engineering-grade animations */
+
+@keyframes demoStageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.demo-stage-enter {
+  animation: demoStageEnter 260ms cubic-bezier(0.2, 0, 0, 1) forwards;
+}
+
+/* Data packet pulse along horizontal connectors (Stage 2) */
+@keyframes demoFlowRight {
+  0% {
+    left: 0%;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    left: calc(100% - 8px);
+    opacity: 0;
+  }
+}
+
+@keyframes demoFlowDown {
+  0% {
+    top: 0%;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  85% {
+    opacity: 1;
+  }
+  100% {
+    top: calc(100% - 8px);
+    opacity: 0;
+  }
+}
+
+.demo-connector-h {
+  position: relative;
+  height: 2px;
+  background-color: #cbd5e1;
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.demo-connector-v {
+  position: relative;
+  width: 2px;
+  height: 28px;
+  background-color: #cbd5e1;
+  border-radius: 9999px;
+  overflow: hidden;
+  margin: 0 auto;
+}
+
+.demo-connector-h.is-active .demo-packet {
+  position: absolute;
+  top: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background-color: #0037b0;
+  animation: demoFlowRight 1.5s ease-in-out infinite;
+}
+
+.demo-connector-v.is-active .demo-packet {
+  position: absolute;
+  left: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background-color: #0037b0;
+  animation: demoFlowDown 1.3s ease-in-out infinite;
+}
+
+.demo-connector-h.is-done {
+  background-color: #0037b0;
+}
+
+.demo-connector-v.is-done {
+  background-color: #0037b0;
+}
+
+/* Status check fade-in */
+@keyframes demoRowReveal {
+  from {
+    opacity: 0.4;
+    transform: translateX(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.demo-status-row.is-active {
+  animation: demoRowReveal 260ms ease-out forwards;
+}
+
+/* Calm speaker / acoustic waveform bars (Stage 3) */
+@keyframes demoWaveBar {
+  0%, 100% {
+    transform: scaleY(0.24);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.demo-wave-bar {
+  width: 4px;
+  height: 36px;
+  border-radius: 9999px;
+  background-color: #94a3b8;
+  transform: scaleY(0.18);
+  transform-origin: center;
+  transition: background-color 180ms ease, transform 180ms ease;
+}
+
+.demo-visualizer.is-speaking .demo-wave-bar {
+  background-color: #0037b0;
+  animation: demoWaveBar var(--wave-dur, 0.9s) ease-in-out infinite;
+  animation-delay: var(--wave-delay, 0s);
+}
+
+.demo-visualizer.is-paused .demo-wave-bar {
+  background-color: #4d5b94;
+  transform: scaleY(0.32);
+}
+
+/* Passenger notification entrance (Stage 4) */
+@keyframes demoNotifSlide {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.demo-notif-card.is-revealed {
+  animation: demoNotifSlide 380ms cubic-bezier(0.2, 0, 0, 1) forwards;
+}
+
+/* Subtle pulsing status ring */
+@keyframes demoPulseRing {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  70% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.9);
+    opacity: 0;
+  }
+}
+
+.demo-pulse-dot {
+  position: relative;
+  display: inline-flex;
+  width: 8px;
+  height: 8px;
+}
+
+.demo-pulse-dot::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  background-color: currentColor;
+  animation: demoPulseRing 1.8s ease-out infinite;
+}
+
+.demo-pulse-dot::after {
+  content: "";
+  position: relative;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background-color: currentColor;
+}
+
+/* Countdown bar animation (Stage 4) */
+@keyframes demoCountdownFill {
+  from {
+    width: 0%;
+  }
+  to {
+    width: 100%;
+  }
+}
+
+.demo-countdown-fill.is-running {
+  animation: demoCountdownFill 6s linear forwards;
+}
+
+/* Respect reduced motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  .demo-stage-enter,
+  .demo-connector-h.is-active .demo-packet,
+  .demo-connector-v.is-active .demo-packet,
+  .demo-visualizer.is-speaking .demo-wave-bar,
+  .demo-notif-card.is-revealed,
+  .demo-pulse-dot::before,
+  .demo-countdown-fill.is-running,
+  .demo-status-row.is-active {
+    animation: none !important;
+  }
+}

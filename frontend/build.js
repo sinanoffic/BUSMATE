@@ -49,9 +49,13 @@ function main() {
   fs.rmSync(DIST, { recursive: true, force: true });
   fs.mkdirSync(DIST, { recursive: true });
 
-  const indexSrc = path.join(ROOT, 'index.html');
-  const indexDest = path.join(DIST, 'index.html');
-  fs.copyFileSync(indexSrc, indexDest);
+  const staticFiles = ['index.html', 'demo.js', 'demo.css'];
+  for (const file of staticFiles) {
+    const src = path.join(ROOT, file);
+    if (fs.existsSync(src)) {
+      fs.copyFileSync(src, path.join(DIST, file));
+    }
+  }
 
   const firebaseConfig = buildFirebaseConfig();
   const dbPaths = buildDbPaths();
