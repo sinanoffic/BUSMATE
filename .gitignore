@@ -23,6 +23,7 @@ stitch_busmate_smart_bus_reminder.zip
 audio/MP3/
 audio/generated/
 audio/sd_backup_*/
+audio/verified_sd_86_mp3/
 audio/*.mp3
 
 # Build artifacts, dependencies & Vercel cache

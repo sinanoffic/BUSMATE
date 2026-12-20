@@ -394,10 +394,15 @@ void AudioManager::handleDfEvent(uint8_t type, int value) {
   switch (type) {
     case DFPlayerPlayFinished: {
       unsigned long elapsed = millis() - _clipStartedMs;
-      bool trackMatches = (value <= 0) || (value == (int)_currentTrack);
+      // In 0x03 global-index mode, value equals _currentTrack.
+      // In 0x12 /MP3/ mode, MP3-TF-16P V3.0 reports the global FAT index (e.g. 88 for /MP3/0002.mp3),
+      // so accept completion once at least 75% of the manifest clip duration has elapsed.
+      bool isRealFinish = _useGlobalIndex
+        ? ((value <= 0) || (value == (int)_currentTrack))
+        : (elapsed >= ((unsigned long)_currentTrackDurMs * 3UL) / 4UL);
       Serial.printf("[AUDIO] DFPlayer event: PlayFinished (value=%d, expected=%u, elapsed=%lu ms)%s\n",
-                    value, _currentTrack, elapsed, trackMatches ? "" : " [IGNORED stale]");
-      if (_playingClip && trackMatches && elapsed >= MIN_PLAY_TIME_MS) {
+                    value, _currentTrack, elapsed, isRealFinish ? "" : " [IGNORED stale]");
+      if (_playingClip && isRealFinish && elapsed >= MIN_PLAY_TIME_MS) {
         _clipFinishedEvent = true;
       }
       break;

@@ -45,20 +45,6 @@
 // ============================================================================
 // Constants & Data Structures
 // ============================================================================
-// Safe defaults for manual hardware demo trigger (keeps existing config.h compatible)
-#ifndef DB_PATH_MANUAL_COMMAND
-  #define DB_PATH_MANUAL_COMMAND      "/busReminder/manualCommand"
-#endif
-#ifndef DB_PATH_MANUAL_CMD_STATUS
-  #define DB_PATH_MANUAL_CMD_STATUS   "/busReminder/manualCommandStatus"
-#endif
-#ifndef MANUAL_CMD_POLL_INTERVAL_MS
-  #define MANUAL_CMD_POLL_INTERVAL_MS 3000UL
-#endif
-#ifndef MANUAL_CMD_MAX_AGE_SEC
-  #define MANUAL_CMD_MAX_AGE_SEC      120L
-#endif
-
 static constexpr size_t MAX_SCHEDULES = 32;
 static constexpr size_t MAX_TRIGGER_HISTORY = 24;
 static constexpr time_t MIN_VALID_EPOCH = 1700000000L; // 2023-11-14
@@ -108,19 +94,6 @@ bool g_forceSyncRequested = false;
 
 String g_triggerHistory[MAX_TRIGGER_HISTORY];
 size_t g_triggerHistoryCount = 0;
-
-// Manual hardware demo command state (persists last processed ID in NVS)
-String g_lastManualCommandId = "";
-String g_activeManualCmdId = "";
-String g_activeManualCmdDest = "";
-String g_activeManualCmdTime = "";
-String g_pendingManualCmdId = "";
-String g_pendingManualCmdDest = "";
-String g_pendingManualCmdTime = "";
-String g_pendingManualCmdStatus = "";
-String g_pendingManualCmdMessage = "";
-bool g_manualCmdStatusDirty = false;
-unsigned long g_lastManualCmdPollMs = 0;
 
 String g_serialBuffer = "";
 
@@ -586,186 +559,6 @@ bool firebasePushDeviceStatus() {
   return true;
 }
 
-void recordManualCommandProcessed(const String& cmdId) {
-  g_lastManualCommandId = cmdId;
-  prefs.putString("lastManCmd", cmdId);
-}
-
-bool firebasePushManualCommandStatus(const String& cmdId, const String& status,
-                                     const String& destination, const String& scheduledTime,
-                                     const String& message) {
-  if (WiFi.status() != WL_CONNECTED) return false;
-  if (!ensureFirebaseAuth()) return false;
-  if (cmdId.length() == 0) return false;
-
-  JsonDocument doc;
-  doc["commandId"] = cmdId;
-  doc["status"] = status;
-  if (destination.length() > 0) doc["destination"] = destination;
-  if (scheduledTime.length() > 0) doc["scheduledTime"] = scheduledTime;
-  if (message.length() > 0) doc["message"] = message;
-
-  struct tm t;
-  if (getLocalIstTime(t)) {
-    doc["updatedAt"] = formatIsoIst(t);
-    doc["updatedEpoch"] = (int64_t)time(nullptr);
-  } else {
-    doc["updatedAt"] = "unsynchronized";
-    doc["updatedEpoch"] = 0;
-  }
-
-  String body;
-  serializeJson(doc, body);
-
-  WiFiClientSecure client;
-  configureTlsClient(client);
-  HTTPClient http;
-  http.setTimeout(6000);
-
-  String url = normalizeDbUrl(FIREBASE_DB_URL) + normalizePath(DB_PATH_MANUAL_CMD_STATUS) + ".json?auth=" + g_idToken;
-  if (!http.begin(client, url)) return false;
-  http.addHeader("Content-Type", "application/json");
-
-  int code = http.PUT(body);
-  http.end();
-
-  if (code == 401) {
-    g_authValid = false;
-    return false;
-  }
-  if (code != 200) {
-    Serial.printf("[DEMO_CMD] Status PUT failed (HTTP %d) — check Firebase rules for %s\n",
-                  code, DB_PATH_MANUAL_CMD_STATUS);
-    return false;
-  }
-  Serial.printf("[DEMO_CMD] Reported status '%s' for command %s\n", status.c_str(), cmdId.c_str());
-  return true;
-}
-
-void firebasePollManualCommand() {
-  if (WiFi.status() != WL_CONNECTED) return;
-  if (!ensureFirebaseAuth()) return;
-
-  WiFiClientSecure client;
-  configureTlsClient(client);
-  HTTPClient http;
-  http.setTimeout(5000);
-
-  String url = normalizeDbUrl(FIREBASE_DB_URL) + normalizePath(DB_PATH_MANUAL_COMMAND) + ".json?auth=" + g_idToken;
-  if (!http.begin(client, url)) return;
-
-  int code = http.GET();
-  String payload = http.getString();
-  http.end();
-
-  if (code == 401) {
-    g_authValid = false;
-    return;
-  }
-  if (code == 403) {
-    static unsigned long lastPermWarnMs = 0;
-    if (millis() - lastPermWarnMs > 60000UL) {
-      lastPermWarnMs = millis();
-      Serial.printf("[DEMO_CMD] HTTP 403 Forbidden reading %s — publish the updated Firebase rules first.\n",
-                    DB_PATH_MANUAL_COMMAND);
-    }
-    return;
-  }
-  if (code != 200 || payload == "null" || payload.length() < 4) {
-    return;
-  }
-
-  JsonDocument doc;
-  DeserializationError err = deserializeJson(doc, payload);
-  if (err || !doc.is<JsonObjectConst>()) {
-    return;
-  }
-
-  String cmdId = String(doc["commandId"] | "");
-  String cmdStatus = String(doc["status"] | "");
-  String dest = String(doc["destination"] | "");
-  String timeStr = String(doc["scheduledTime"] | "");
-  int64_t createdEpoch = doc["createdEpoch"] | (int64_t)0;
-
-  cmdId.trim();
-  dest.trim();
-  timeStr.trim();
-
-  if (cmdId.length() == 0 || cmdStatus != "pending") {
-    return;
-  }
-
-  // Prevent duplicate playback after reconnect or ESP32 reboot
-  if (cmdId == g_lastManualCommandId) {
-    return;
-  }
-
-  // Reject stale commands if NTP time is synced (prevents replaying old commands after outage)
-  if (g_timeSynced && createdEpoch > 0) {
-    int64_t nowEpoch = (int64_t)time(nullptr);
-    int64_t ageSec = nowEpoch - createdEpoch;
-    if (ageSec > (int64_t)MANUAL_CMD_MAX_AGE_SEC) {
-      recordManualCommandProcessed(cmdId);
-      Serial.printf("[DEMO_CMD] Ignored stale command %s (age=%llds > %lds)\n",
-                    cmdId.c_str(), (long long)ageSec, (long)MANUAL_CMD_MAX_AGE_SEC);
-      firebasePushManualCommandStatus(cmdId, "failed", dest, timeStr,
-                                      "Command expired before ESP32 received it.");
-      return;
-    }
-  }
-
-  // Validate destination and HH:MM before accepting
-  uint8_t h = 0, m = 0;
-  if (dest.length() == 0 || !parseTimeHHMM(timeStr.c_str(), h, m)) {
-    recordManualCommandProcessed(cmdId);
-    firebasePushManualCommandStatus(cmdId, "failed", dest, timeStr,
-                                    "Invalid destination or scheduledTime (expected HH:MM).");
-    return;
-  }
-
-  // Mark processed in NVS BEFORE playback so a crash/reboot never replays the same command
-  recordManualCommandProcessed(cmdId);
-  Serial.printf("[DEMO_CMD] Received command %s: %s @ %s\n", cmdId.c_str(), dest.c_str(), timeStr.c_str());
-
-  // Immediately report receipt
-  firebasePushManualCommandStatus(cmdId, "received", dest, timeStr,
-                                  "ESP32 received demo command.");
-
-  // Do NOT interrupt an announcement already playing
-  if (audioMgr.isBusy()) {
-    firebasePushManualCommandStatus(cmdId, "failed", dest, timeStr,
-                                    "Speaker busy: another announcement is currently playing.");
-    return;
-  }
-
-  // Reuse existing destination audio guard & 86-track audio manager
-  uint16_t destTrack = AudioManager::findDestinationTrack(dest.c_str());
-  if (destTrack == 0) {
-    String errMsg = String("AUDIO_MISSING:") + dest;
-    firebasePushManualCommandStatus(cmdId, "failed", dest, timeStr, errMsg);
-    return;
-  }
-
-  char labelBuf[128];
-  snprintf(labelBuf, sizeof(labelBuf), "DEMO -> %s (%02u:%02u)", dest.c_str(), h, m);
-
-  bool queued = audioMgr.enqueueAnnouncement("DEMO", dest.c_str(), h, m, labelBuf);
-  if (!queued) {
-    firebasePushManualCommandStatus(cmdId, "failed", dest, timeStr, audioMgr.getLastStatus());
-    return;
-  }
-
-  g_activeManualCmdId = cmdId;
-  g_activeManualCmdDest = dest;
-  g_activeManualCmdTime = timeStr;
-  g_lastAnnouncement = String(labelBuf);
-  g_lastAnnouncementStatus = "PLAYING";
-  g_statusDirty = true;
-
-  firebasePushManualCommandStatus(cmdId, "playing", dest, timeStr,
-                                  "Playing announcement on ESP32 speaker.");
-}
-
 // ============================================================================
 // Audio Status Callback
 // ============================================================================
@@ -773,24 +566,6 @@ void onAudioStatus(const String& label, const String& status) {
   g_lastAnnouncement = label;
   g_lastAnnouncementStatus = status;
   g_statusDirty = true;
-
-  // Report completion/failure for active manual demo announcement
-  if (g_activeManualCmdId.length() > 0 && label.startsWith("DEMO ->")) {
-    g_pendingManualCmdId = g_activeManualCmdId;
-    g_pendingManualCmdDest = g_activeManualCmdDest;
-    g_pendingManualCmdTime = g_activeManualCmdTime;
-    if (status == "OK") {
-      g_pendingManualCmdStatus = "completed";
-      g_pendingManualCmdMessage = "Announcement completed on ESP32 speaker.";
-    } else {
-      g_pendingManualCmdStatus = "failed";
-      g_pendingManualCmdMessage = status;
-    }
-    g_manualCmdStatusDirty = true;
-    g_activeManualCmdId = "";
-    g_activeManualCmdDest = "";
-    g_activeManualCmdTime = "";
-  }
 }
 
 // ============================================================================
@@ -1012,10 +787,6 @@ void setup() {
   Serial.println("==========================================");
 
   prefs.begin("busmate", false);
-  g_lastManualCommandId = prefs.getString("lastManCmd", "");
-  if (g_lastManualCommandId.length() > 0) {
-    Serial.printf("[NVS] Last processed manual command ID: %s\n", g_lastManualCommandId.c_str());
-  }
   loadTriggerHistory();
   loadCachedSchedules();
 
@@ -1060,21 +831,6 @@ void loop() {
                             !isConfiguredPlaceholder(FIREBASE_API_KEY);
 
   if (wifiOk && firebaseConfigured && audioMgr.isQueueEmpty()) {
-    // Push manual command completion/failure ASAP after speaker finishes
-    if (g_manualCmdStatusDirty) {
-      if (firebasePushManualCommandStatus(g_pendingManualCmdId, g_pendingManualCmdStatus,
-                                          g_pendingManualCmdDest, g_pendingManualCmdTime,
-                                          g_pendingManualCmdMessage)) {
-        g_manualCmdStatusDirty = false;
-      }
-    }
-
-    // Poll manual hardware demo trigger every 3s for fast phone-to-speaker response
-    if (now - g_lastManualCmdPollMs >= MANUAL_CMD_POLL_INTERVAL_MS) {
-      g_lastManualCmdPollMs = now;
-      firebasePollManualCommand();
-    }
-
     if (g_forceSyncRequested || (now - g_lastScheduleSyncMs >= SCHEDULE_SYNC_INTERVAL_MS)) {
       g_forceSyncRequested = false;
       g_lastScheduleSyncMs = now;
