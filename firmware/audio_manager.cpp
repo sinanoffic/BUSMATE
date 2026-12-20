@@ -3,8 +3,8 @@
 
 namespace {
 constexpr uint16_t DEFAULT_CLIP_DURATION_MS = 1800;
-constexpr uint16_t CLIP_DURATION_MARGIN_MS = 160;   // Safety buffer when BUSY pin is not wired
-constexpr uint16_t INTER_CLIP_GAP_MS       = 40;    // Tiny breath between clips so words stay crisp
+constexpr uint16_t CLIP_DURATION_MARGIN_MS = 1800;  // Generous fallback so MP3-TF-16P V3.0 never cuts clips off
+constexpr uint16_t INTER_CLIP_GAP_MS       = 120;   // Clean settle time between clips to prevent err03/overlap
 constexpr uint16_t MIN_PLAY_TIME_MS        = 220;   // Ignore spurious early BUSY/finish glitches
 constexpr uint16_t MAX_CLIP_TIMEOUT_MS     = 8000;  // Hard upper bound so queue can never stall
 }
@@ -370,6 +370,9 @@ void AudioManager::startNextClip() {
   _playingClip = true;
   _clipStartedMs = millis();
 
+  // Clear any stale late ACK/finish bytes from the previous track before starting the next
+  drainDfPlayerEvents();
+
   if (_useGlobalIndex) {
     Serial.printf("[AUDIO] Playing global track #%04u (~%u ms, 0x03 mode)\n", _currentTrack, _currentTrackDurMs);
     _player.play(_currentTrack);
@@ -389,13 +392,16 @@ void AudioManager::drainDfPlayerEvents() {
 
 void AudioManager::handleDfEvent(uint8_t type, int value) {
   switch (type) {
-    case DFPlayerPlayFinished:
-      Serial.printf("[AUDIO] DFPlayer event: PlayFinished (value=%d, elapsed=%lu ms)\n",
-                    value, millis() - _clipStartedMs);
-      if (_playingClip && (millis() - _clipStartedMs) >= MIN_PLAY_TIME_MS) {
+    case DFPlayerPlayFinished: {
+      unsigned long elapsed = millis() - _clipStartedMs;
+      bool trackMatches = (value <= 0) || (value == (int)_currentTrack);
+      Serial.printf("[AUDIO] DFPlayer event: PlayFinished (value=%d, expected=%u, elapsed=%lu ms)%s\n",
+                    value, _currentTrack, elapsed, trackMatches ? "" : " [IGNORED stale]");
+      if (_playingClip && trackMatches && elapsed >= MIN_PLAY_TIME_MS) {
         _clipFinishedEvent = true;
       }
       break;
+    }
     case DFPlayerCardInserted:
       _sdDetected = true;
       _lastStatus = "READY";

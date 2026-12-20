@@ -41,7 +41,9 @@ function buildFirebaseConfig() {
 function buildDbPaths() {
   return {
     schedules: readEnv('BUSMATE_SCHEDULES_PATH') || '/busReminder/schedules',
-    deviceStatus: readEnv('BUSMATE_DEVICE_STATUS_PATH') || '/busReminder/deviceStatus'
+    deviceStatus: readEnv('BUSMATE_DEVICE_STATUS_PATH') || '/busReminder/deviceStatus',
+    manualCommand: readEnv('BUSMATE_MANUAL_COMMAND_PATH') || '/busReminder/manualCommand',
+    manualCommandStatus: readEnv('BUSMATE_MANUAL_COMMAND_STATUS_PATH') || '/busReminder/manualCommandStatus'
   };
 }
 

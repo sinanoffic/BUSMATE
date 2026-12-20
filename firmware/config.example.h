@@ -19,8 +19,10 @@
 #define FIREBASE_AUTH_PASSWORD  "YOUR_DEVICE_ACCOUNT_PASSWORD"
 
 // Database paths (must match frontend/index.html)
-#define DB_PATH_SCHEDULES       "/busReminder/schedules"
-#define DB_PATH_DEVICE_STATUS   "/busReminder/deviceStatus"
+#define DB_PATH_SCHEDULES          "/busReminder/schedules"
+#define DB_PATH_DEVICE_STATUS      "/busReminder/deviceStatus"
+#define DB_PATH_MANUAL_COMMAND     "/busReminder/manualCommand"
+#define DB_PATH_MANUAL_CMD_STATUS  "/busReminder/manualCommandStatus"
 
 // --- TLS Certificate Verification ---
 // Set to 0 when you provide FIREBASE_ROOT_CA_PEM in config.h (recommended for production).

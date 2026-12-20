@@ -225,6 +225,89 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         </p>
       </section>
 
+      <!-- Hardware Demo Trigger Section (visible ONLY when Admin is signed in via Firebase) -->
+      <section id="hardware-demo-panel" hidden aria-label="BUSMATE Hardware Demo" class="border border-light-outline-variant rounded-md p-gutter-md sm:p-gutter-lg bg-light-surface-container-lowest shadow-sm flex flex-col gap-gutter-md">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-light-outline-variant">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded bg-light-primary text-light-on-primary font-body text-label-sm uppercase tracking-wider">HARDWARE DEMO</span>
+            <h2 class="font-headline text-title-md text-light-on-surface">BUSMATE Hardware Demo</h2>
+          </div>
+          <span id="hw-device-pill" role="status" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-light-outline-variant bg-light-surface-container-low text-light-on-surface-variant font-body text-label-sm">
+            <span id="hw-device-dot" class="w-2 h-2 rounded-full bg-light-error" aria-hidden="true"></span>
+            <span id="hw-device-text">Waiting for ESP32...</span>
+          </span>
+        </div>
+
+        <p class="font-body text-body-md text-light-on-surface-variant">
+          Triggers the <strong>physical speaker</strong> connected to your ESP32 via Firebase Realtime Database. No audio plays from this phone.
+        </p>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-gutter-md">
+          <div class="flex flex-col gap-1.5">
+            <label for="hw-destination" class="font-body text-label-md text-light-on-surface">Destination</label>
+            <select id="hw-destination" class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md px-3 py-2.5 focus:border-light-primary focus:ring-light-primary">
+              <option value="Yelahanka">Yelahanka</option>
+              <option value="Hebbal Ring Road">Hebbal Ring Road</option>
+              <option value="Kengeri">Kengeri</option>
+              <option value="Majestic">Majestic</option>
+            </select>
+          </div>
+
+          <div class="flex flex-col gap-1.5">
+            <span class="font-body text-label-md text-light-on-surface">Announcement Time (12-hour)</span>
+            <div class="grid grid-cols-3 gap-2">
+              <select id="hw-hour" aria-label="Demo announcement hour" class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-mono text-mono-md py-2.5 px-2 focus:border-light-primary focus:ring-light-primary">
+                <option value="01">01</option><option value="02">02</option><option value="03">03</option>
+                <option value="04">04</option><option value="05">05</option><option value="06" selected>06</option>
+                <option value="07">07</option><option value="08">08</option><option value="09">09</option>
+                <option value="10">10</option><option value="11">11</option><option value="12">12</option>
+              </select>
+              <select id="hw-minute" aria-label="Demo announcement minute" class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-mono text-mono-md py-2.5 px-2 focus:border-light-primary focus:ring-light-primary">
+                <!-- Populated 00-59 by JS -->
+              </select>
+              <select id="hw-ampm" aria-label="Demo announcement AM or PM" class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-mono text-mono-md py-2.5 px-2 focus:border-light-primary focus:ring-light-primary">
+                <option value="AM">AM</option>
+                <option value="PM" selected>PM</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-md border border-light-outline-variant bg-light-surface-container-low p-3.5">
+          <p class="font-body text-label-sm text-light-on-surface-variant uppercase tracking-wide">Announcement Preview</p>
+          <p id="hw-announcement-preview" class="font-body text-body-md font-semibold text-light-on-surface mt-1">
+            &ldquo;Attention please. The bus to Yelahanka scheduled for 06:30 PM will arrive in one minute. Please be ready.&rdquo;
+          </p>
+        </div>
+
+        <div id="hw-offline-notice" hidden role="status" class="rounded bg-warning-container text-on-warning-container border border-amber-300 px-3 py-2 font-body text-body-md">
+          ESP32 is currently offline. Power on the ESP32 and wait for its heartbeat before triggering an announcement.
+        </div>
+
+        <div id="hw-error-notice" hidden role="alert" class="rounded bg-light-error-container text-light-on-error-container px-3 py-2 font-body text-body-md"></div>
+
+        <button id="hw-play-btn" type="button" disabled class="w-full py-3.5 px-4 rounded-md bg-light-primary text-light-on-primary hover:opacity-95 disabled:opacity-45 disabled:cursor-not-allowed font-headline text-title-md inline-flex items-center justify-center gap-2 transition-opacity duration-state-change shadow-sm">
+          <i data-lucide="volume-2" class="w-5 h-5" aria-hidden="true"></i>
+          <span id="hw-play-btn-label">PLAY DEMO ANNOUNCEMENT</span>
+        </button>
+
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 border-t border-light-outline-variant">
+          <div class="rounded border border-light-outline-variant bg-light-surface-container-lowest p-3">
+            <p class="font-body text-label-sm text-light-on-surface-variant">Command Delivery</p>
+            <p id="hw-delivery-status" class="font-body text-body-md font-semibold text-light-on-surface mt-0.5">Waiting for ESP32...</p>
+          </div>
+          <div class="rounded border border-light-outline-variant bg-light-surface-container-lowest p-3">
+            <p class="font-body text-label-sm text-light-on-surface-variant">Playback Status</p>
+            <p id="hw-playback-status" class="font-body text-body-md font-semibold text-light-on-surface mt-0.5">Idle</p>
+          </div>
+          <div class="rounded border border-light-outline-variant bg-light-surface-container-lowest p-3">
+            <p class="font-body text-label-sm text-light-on-surface-variant">Last Announcement</p>
+            <p id="hw-last-announcement" class="font-mono text-mono-sm text-light-on-surface mt-0.5 break-words">—</p>
+          </div>
+        </div>
+        <p id="hw-status-detail" hidden class="font-mono text-mono-sm text-light-on-surface-variant"></p>
+      </section>
+
       <!-- Bus Schedule Section -->
       <section aria-label="Bus schedules" class="flex flex-col gap-gutter-md">
         <div class="flex items-center justify-between gap-gutter-md">
@@ -280,12 +363,22 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
 
         <div class="flex flex-col gap-1">
           <label for="form-bus-name" class="font-body text-label-md text-light-on-surface" data-design-text-token="label-md">Bus Name / Route Number</label>
-          <input id="form-bus-name" type="text" required placeholder="e.g. BMTC 285" class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md px-3 py-2 focus:border-light-primary focus:ring-light-primary">
+          <select id="form-bus-name" required class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md px-3 py-2 focus:border-light-primary focus:ring-light-primary">
+            <option value="BMTC 285">BMTC 285</option>
+            <option value="BMTC 284C">BMTC 284C</option>
+            <option value="BMTC 401K">BMTC 401K</option>
+            <option value="BMTC 298M">BMTC 298M</option>
+          </select>
         </div>
 
         <div class="flex flex-col gap-1">
           <label for="form-destination" class="font-body text-label-md text-light-on-surface" data-design-text-token="label-md">Destination</label>
-          <input id="form-destination" type="text" required placeholder="e.g. Yelahanka" class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md px-3 py-2 focus:border-light-primary focus:ring-light-primary">
+          <select id="form-destination" required class="rounded border border-light-outline-variant bg-light-surface-container-lowest text-light-on-surface font-body text-body-md px-3 py-2 focus:border-light-primary focus:ring-light-primary">
+            <option value="Yelahanka">Yelahanka</option>
+            <option value="Hebbal Ring Road">Hebbal Ring Road</option>
+            <option value="Kengeri">Kengeri</option>
+            <option value="Majestic">Majestic</option>
+          </select>
         </div>
 
         <div class="flex flex-col gap-1">
@@ -365,7 +458,9 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
   <script>
     const DB_PATHS = Object.assign({
       schedules: '/busReminder/schedules',
-      deviceStatus: '/busReminder/deviceStatus'
+      deviceStatus: '/busReminder/deviceStatus',
+      manualCommand: '/busReminder/manualCommand',
+      manualCommandStatus: '/busReminder/manualCommandStatus'
     }, window.BUSMATE_DB_PATHS || {});
 
     const DEVICE_STALE_SECONDS = 90;
@@ -438,6 +533,7 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         this.detachListeners();
         this._schedulesRef = this.db.ref(DB_PATHS.schedules);
         this._statusRef = this.db.ref(DB_PATHS.deviceStatus);
+        this._cmdStatusRef = this.db.ref(DB_PATHS.manualCommandStatus);
 
         this._schedulesRef.on('value', (snap) => {
           const val = snap.val();
@@ -467,10 +563,25 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         }, (err) => {
           callbacks.onError('Unable to read ESP32 status: ' + (err.message || err));
         });
+
+        this._cmdStatusRef.on('value', (snap) => {
+          if (callbacks.onManualCommandStatus) {
+            callbacks.onManualCommandStatus(snap.val());
+          }
+        }, () => {
+          // Rule may not be published yet; handled cleanly when user presses trigger
+        });
       },
       detachListeners() {
         if (this._schedulesRef) { this._schedulesRef.off(); this._schedulesRef = null; }
         if (this._statusRef) { this._statusRef.off(); this._statusRef = null; }
+        if (this._cmdStatusRef) { this._cmdStatusRef.off(); this._cmdStatusRef = null; }
+      },
+      async sendManualCommand(record) {
+        if (this.mode !== 'firebase' || !this.auth || !this.auth.currentUser) {
+          throw new Error('Please sign in as Admin to trigger the ESP32 speaker.');
+        }
+        await this.db.ref(DB_PATHS.manualCommand).set(record);
       },
       loadLocal() {
         try {
@@ -518,6 +629,136 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
     let selectedDays = new Set(['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']);
     let lastDeviceStatus = null;
     let lastDeviceStatusSource = 'demo';
+    let isEsp32Online = false;
+    let activeManualCmdId = '';
+    let manualCmdInFlight = false;
+    let manualCmdTimeoutId = null;
+
+    function isDeviceCurrentlyOnline(status, source) {
+      if (source !== 'firebase' || !status) return false;
+      const nowSec = Math.floor(Date.now() / 1000);
+      const lastSeenSec = parseEpochSeconds(status.lastSeenEpoch || status.lastSeen);
+      const fresh = lastSeenSec > 0 && (nowSec - lastSeenSec) <= DEVICE_STALE_SECONDS;
+      return Boolean(status.deviceOnline && fresh);
+    }
+
+    function updateHardwareDemoPreview() {
+      const destEl = document.getElementById('hw-destination');
+      const hEl = document.getElementById('hw-hour');
+      const mEl = document.getElementById('hw-minute');
+      const apEl = document.getElementById('hw-ampm');
+      const previewEl = document.getElementById('hw-announcement-preview');
+      if (!destEl || !hEl || !mEl || !apEl || !previewEl) return;
+      const t12 = `${hEl.value}:${mEl.value} ${apEl.value}`;
+      previewEl.textContent = `"Attention please. The bus to ${destEl.value} scheduled for ${t12} will arrive in one minute. Please be ready."`;
+    }
+
+    function setHwError(msg) {
+      const el = document.getElementById('hw-error-notice');
+      if (!el) return;
+      if (!msg) {
+        el.setAttribute('hidden', '');
+        el.textContent = '';
+        return;
+      }
+      el.textContent = msg;
+      el.removeAttribute('hidden');
+    }
+
+    function clearManualCmdTimeout() {
+      if (manualCmdTimeoutId) {
+        clearTimeout(manualCmdTimeoutId);
+        manualCmdTimeoutId = null;
+      }
+    }
+
+    function syncHardwareDemoControls() {
+      const hwDot = document.getElementById('hw-device-dot');
+      const hwText = document.getElementById('hw-device-text');
+      const offlineNotice = document.getElementById('hw-offline-notice');
+      const playBtn = document.getElementById('hw-play-btn');
+      const playLabel = document.getElementById('hw-play-btn-label');
+      const deliveryEl = document.getElementById('hw-delivery-status');
+      const lastAnnEl = document.getElementById('hw-last-announcement');
+
+      if (!playBtn) return;
+
+      if (isEsp32Online) {
+        hwDot.className = 'w-2 h-2 rounded-full bg-success';
+        hwText.textContent = 'ESP32 Online';
+        offlineNotice.setAttribute('hidden', '');
+      } else {
+        hwDot.className = 'w-2 h-2 rounded-full bg-light-error';
+        hwText.textContent = 'ESP32 Offline';
+        offlineNotice.removeAttribute('hidden');
+      }
+
+      if (!manualCmdInFlight && deliveryEl && !activeManualCmdId) {
+        deliveryEl.textContent = isEsp32Online ? 'Ready to send' : 'Waiting for ESP32...';
+      }
+
+      if (lastAnnEl) {
+        if (lastDeviceStatus && lastDeviceStatus.lastAnnouncement) {
+          const st = lastDeviceStatus.lastAnnouncementStatus ? ` (${lastDeviceStatus.lastAnnouncementStatus})` : '';
+          lastAnnEl.textContent = `${lastDeviceStatus.lastAnnouncement}${st}`;
+        } else {
+          lastAnnEl.textContent = '—';
+        }
+      }
+
+      playBtn.disabled = !isEsp32Online || manualCmdInFlight;
+      if (playLabel) {
+        playLabel.textContent = manualCmdInFlight ? 'SENDING / PLAYING...' : 'PLAY DEMO ANNOUNCEMENT';
+      }
+    }
+
+    function handleManualCommandStatus(cmdStatus) {
+      if (!cmdStatus || typeof cmdStatus !== 'object') return;
+      if (!activeManualCmdId || cmdStatus.commandId !== activeManualCmdId) return;
+
+      const deliveryEl = document.getElementById('hw-delivery-status');
+      const playbackEl = document.getElementById('hw-playback-status');
+      const detailEl = document.getElementById('hw-status-detail');
+
+      const st = String(cmdStatus.status || '').toLowerCase();
+      const msg = String(cmdStatus.message || '');
+
+      if (detailEl) {
+        const ts = cmdStatus.updatedAt ? ` · ${cmdStatus.updatedAt}` : '';
+        detailEl.textContent = msg ? `${msg}${ts}` : (cmdStatus.updatedAt || '');
+        if (detailEl.textContent) detailEl.removeAttribute('hidden');
+      }
+
+      if (st === 'received') {
+        clearManualCmdTimeout();
+        deliveryEl.textContent = 'ESP32 received command';
+        playbackEl.textContent = 'Preparing speaker...';
+        playbackEl.className = 'font-body text-body-md font-semibold text-light-primary mt-0.5';
+        manualCmdInFlight = true;
+      } else if (st === 'playing') {
+        clearManualCmdTimeout();
+        deliveryEl.textContent = 'ESP32 received command';
+        playbackEl.textContent = 'Speaker playing announcement';
+        playbackEl.className = 'font-body text-body-md font-semibold text-light-primary mt-0.5';
+        manualCmdInFlight = true;
+      } else if (st === 'completed') {
+        clearManualCmdTimeout();
+        deliveryEl.textContent = 'ESP32 received command';
+        playbackEl.textContent = 'Announcement completed';
+        playbackEl.className = 'font-body text-body-md font-semibold text-success mt-0.5';
+        manualCmdInFlight = false;
+        setHwError('');
+      } else if (st === 'failed') {
+        clearManualCmdTimeout();
+        deliveryEl.textContent = 'ESP32 received command';
+        playbackEl.textContent = 'Playback failed';
+        playbackEl.className = 'font-body text-body-md font-semibold text-light-error mt-0.5';
+        manualCmdInFlight = false;
+        if (msg) setHwError(msg);
+      }
+
+      syncHardwareDemoControls();
+    }
 
     function showBanner(msg) {
       const el = document.getElementById('sync-banner');
@@ -561,10 +802,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         return;
       }
 
-      const nowSec = Math.floor(Date.now() / 1000);
-      const lastSeenSec = status ? parseEpochSeconds(status.lastSeenEpoch || status.lastSeen) : 0;
-      const fresh = lastSeenSec > 0 && (nowSec - lastSeenSec) <= DEVICE_STALE_SECONDS;
-      const online = Boolean(status && status.deviceOnline && fresh);
+      const online = isDeviceCurrentlyOnline(status, source);
+      isEsp32Online = online;
 
       if (online) {
         dot.className = 'w-2 h-2 rounded-full bg-success';
@@ -573,6 +812,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         dot.className = 'w-2 h-2 rounded-full bg-light-error';
         text.textContent = 'ESP32: Offline';
       }
+
+      syncHardwareDemoControls();
 
       if (status) {
         const parts = [];
@@ -714,14 +955,32 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       }).join('');
     }
 
+    const PRESET_BUS_NAMES = ['BMTC 285', 'BMTC 284C', 'BMTC 401K', 'BMTC 298M'];
+    const PRESET_DESTINATIONS = ['Yelahanka', 'Hebbal Ring Road', 'Kengeri', 'Majestic'];
+
+    function setSelectOptions(selectEl, presets, currentValue) {
+      const opts = presets.map(v => ({ value: v, label: v }));
+      if (currentValue && !presets.includes(currentValue)) {
+        opts.push({ value: currentValue, label: `${currentValue} (existing)` });
+      }
+      selectEl.innerHTML = opts
+        .map(o => `<option value="${escapeHtml(o.value)}">${escapeHtml(o.label)}</option>`)
+        .join('');
+      selectEl.value = currentValue && opts.some(o => o.value === currentValue)
+        ? currentValue
+        : presets[0];
+    }
+
     function openBusModal(schedule = null) {
       const modal = document.getElementById('bus-modal');
+      const busSelect = document.getElementById('form-bus-name');
+      const destSelect = document.getElementById('form-destination');
       document.getElementById('bus-form-error').setAttribute('hidden', '');
       if (schedule) {
         document.getElementById('bus-modal-title').textContent = 'Edit Bus';
         document.getElementById('form-schedule-id').value = schedule.id;
-        document.getElementById('form-bus-name').value = schedule.busName;
-        document.getElementById('form-destination').value = schedule.destination;
+        setSelectOptions(busSelect, PRESET_BUS_NAMES, schedule.busName);
+        setSelectOptions(destSelect, PRESET_DESTINATIONS, schedule.destination);
         const t = from24Hour(schedule.arrivalTime);
         document.getElementById('form-hour').value = t.hour;
         document.getElementById('form-minute').value = t.minute;
@@ -732,8 +991,8 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
       } else {
         document.getElementById('bus-modal-title').textContent = 'Add Bus';
         document.getElementById('form-schedule-id').value = '';
-        document.getElementById('form-bus-name').value = '';
-        document.getElementById('form-destination').value = '';
+        setSelectOptions(busSelect, PRESET_BUS_NAMES, PRESET_BUS_NAMES[0]);
+        setSelectOptions(destSelect, PRESET_DESTINATIONS, PRESET_DESTINATIONS[0]);
         document.getElementById('form-hour').value = '06';
         document.getElementById('form-minute').value = '30';
         document.getElementById('form-ampm').value = 'PM';
@@ -757,11 +1016,26 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         minSel.appendChild(opt);
       }
 
+      const hwMinSel = document.getElementById('hw-minute');
+      for (let i = 0; i < 60; i++) {
+        const val = String(i).padStart(2, '0');
+        const opt = document.createElement('option');
+        opt.value = val;
+        opt.textContent = val;
+        if (val === '30') opt.selected = true;
+        hwMinSel.appendChild(opt);
+      }
+      ['hw-destination', 'hw-hour', 'hw-minute', 'hw-ampm'].forEach(id => {
+        document.getElementById(id).addEventListener('change', updateHardwareDemoPreview);
+      });
+      updateHardwareDemoPreview();
+
       lucide.createIcons();
 
       const authBtn = document.getElementById('auth-btn');
       const authModal = document.getElementById('auth-modal');
       const authErr = document.getElementById('auth-form-error');
+      const hwPanel = document.getElementById('hardware-demo-panel');
 
       FirebaseScheduleService.init({
         onSchedules(items) {
@@ -771,17 +1045,97 @@ if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
         onDeviceStatus(status, source) {
           updateDeviceStatusBadge(status, source);
         },
+        onManualCommandStatus(cmdStatus) {
+          handleManualCommandStatus(cmdStatus);
+        },
         onAuthState(user) {
           if (FirebaseScheduleService.mode !== 'firebase') {
             authBtn.setAttribute('hidden', '');
+            hwPanel.setAttribute('hidden', '');
             return;
           }
           authBtn.removeAttribute('hidden');
           authBtn.textContent = user ? 'Sign Out' : 'Sign In';
-          if (user) showBanner('');
+          if (user) {
+            hwPanel.removeAttribute('hidden');
+            showBanner('');
+            syncHardwareDemoControls();
+          } else {
+            hwPanel.setAttribute('hidden', '');
+            activeManualCmdId = '';
+            manualCmdInFlight = false;
+            clearManualCmdTimeout();
+          }
         },
         onError(msg) {
           showBanner(msg);
+        }
+      });
+
+      document.getElementById('hw-play-btn').addEventListener('click', async () => {
+        setHwError('');
+        if (!isEsp32Online) {
+          syncHardwareDemoControls();
+          return;
+        }
+        if (manualCmdInFlight) return;
+
+        const destination = document.getElementById('hw-destination').value;
+        const scheduledTime = to24Hour(
+          document.getElementById('hw-hour').value,
+          document.getElementById('hw-minute').value,
+          document.getElementById('hw-ampm').value
+        );
+        const nowMs = Date.now();
+        const commandId = `cmd-${nowMs}-${Math.random().toString(36).slice(2, 6)}`;
+        const payload = {
+          commandId,
+          destination,
+          scheduledTime,
+          createdAt: new Date(nowMs).toISOString(),
+          createdEpoch: Math.floor(nowMs / 1000),
+          status: 'pending'
+        };
+
+        const deliveryEl = document.getElementById('hw-delivery-status');
+        const playbackEl = document.getElementById('hw-playback-status');
+        const detailEl = document.getElementById('hw-status-detail');
+
+        activeManualCmdId = commandId;
+        manualCmdInFlight = true;
+        deliveryEl.textContent = 'Sending command...';
+        playbackEl.textContent = 'Waiting for ESP32...';
+        playbackEl.className = 'font-body text-body-md font-semibold text-light-on-surface mt-0.5';
+        detailEl.setAttribute('hidden', '');
+        syncHardwareDemoControls();
+
+        try {
+          await FirebaseScheduleService.sendManualCommand(payload);
+          deliveryEl.textContent = 'Command sent';
+          clearManualCmdTimeout();
+          manualCmdTimeoutId = setTimeout(() => {
+            if (activeManualCmdId === commandId && manualCmdInFlight) {
+              manualCmdInFlight = false;
+              deliveryEl.textContent = 'Waiting for ESP32...';
+              playbackEl.textContent = 'No response yet';
+              setHwError('ESP32 did not acknowledge within 20 seconds. Confirm the ESP32 is online and flashed with the updated firmware, and that Firebase rules allow /busReminder/manualCommand.');
+              syncHardwareDemoControls();
+            }
+          }, 20000);
+        } catch (err) {
+          clearManualCmdTimeout();
+          activeManualCmdId = '';
+          manualCmdInFlight = false;
+          deliveryEl.textContent = 'Send failed';
+          playbackEl.textContent = 'Playback failed';
+          playbackEl.className = 'font-body text-body-md font-semibold text-light-error mt-0.5';
+          const errMsg = err && err.message ? err.message : String(err);
+          setHwError(
+            errMsg.toLowerCase().includes('permission')
+              ? 'Firebase denied write to /busReminder/manualCommand. Publish the minimal security rule update from documentation/FIREBASE_RULES.md first.'
+              : ('Failed to send command: ' + errMsg)
+          );
+          syncHardwareDemoControls();
         }
       });
 

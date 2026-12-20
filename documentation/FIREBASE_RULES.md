@@ -61,6 +61,16 @@ Open **Realtime Database → Rules**, replace the two UID placeholders with the 
         ".read": "auth != null",
         ".write": "auth != null && auth.uid === 'REPLACE_WITH_ESP32_DEVICE_UID'",
         ".validate": "newData.hasChildren(['deviceOnline', 'lastSeen', 'lastSeenEpoch', 'timeSynchronized'])"
+      },
+      "manualCommand": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.uid === 'REPLACE_WITH_ADMIN_WEB_USER_UID'",
+        ".validate": "newData.hasChildren(['commandId', 'destination', 'scheduledTime', 'createdAt', 'createdEpoch', 'status']) && newData.child('commandId').isString() && newData.child('destination').isString() && (newData.child('destination').val() === 'Yelahanka' || newData.child('destination').val() === 'Hebbal Ring Road' || newData.child('destination').val() === 'Kengeri' || newData.child('destination').val() === 'Majestic') && newData.child('scheduledTime').isString() && newData.child('scheduledTime').val().matches(/^([01][0-9]|2[0-3]):[0-5][0-9]$/) && newData.child('createdAt').isString() && newData.child('createdEpoch').isNumber() && newData.child('status').val() === 'pending'"
+      },
+      "manualCommandStatus": {
+        ".read": "auth != null",
+        ".write": "auth != null && auth.uid === 'REPLACE_WITH_ESP32_DEVICE_UID'",
+        ".validate": "newData.hasChildren(['commandId', 'status', 'updatedAt', 'updatedEpoch']) && newData.child('commandId').isString() && (newData.child('status').val() === 'received' || newData.child('status').val() === 'playing' || newData.child('status').val() === 'completed' || newData.child('status').val() === 'failed')"
       }
     }
   }
@@ -70,10 +80,10 @@ Open **Realtime Database → Rules**, replace the two UID placeholders with the 
 ### What These Rules Guarantee
 
 - Unauthenticated users cannot read or write anything (root default is `false`).
-- Only the **Admin Web User UID** can create, edit, or delete schedules under `/busReminder/schedules/`.
-- Only the **ESP32 Device User UID** can write heartbeats and status under `/busReminder/deviceStatus/`.
-- Both authenticated users can read schedules and device status.
-- Invalid schedule payloads (missing fields, bad `HH:MM` format, empty `operatingDays`) are rejected by Firebase server-side validation.
+- Only the **Admin Web User UID** can create, edit, or delete schedules under `/busReminder/schedules/` and trigger demo announcements under `/busReminder/manualCommand/`.
+- Only the **ESP32 Device User UID** can write heartbeats and status under `/busReminder/deviceStatus/` and update execution feedback under `/busReminder/manualCommandStatus/`.
+- Both authenticated users can read schedules, device status, manual commands, and manual command status.
+- Invalid schedule payloads (missing fields, bad `HH:MM` format, empty `operatingDays`) and invalid manual commands (unsupported destination, bad `HH:MM`, non-`pending` status) are rejected by Firebase server-side validation.
 
 ---
 

@@ -13,5 +13,7 @@ window.BUSMATE_FIREBASE_CONFIG = {
 // Optional path overrides (defaults match ESP32 firmware)
 window.BUSMATE_DB_PATHS = {
   schedules: "/busReminder/schedules",
-  deviceStatus: "/busReminder/deviceStatus"
+  deviceStatus: "/busReminder/deviceStatus",
+  manualCommand: "/busReminder/manualCommand",
+  manualCommandStatus: "/busReminder/manualCommandStatus"
 };
